@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "UI build + Wheatstone demo on save",
+      "description": "CLAUDE-AUTHORED DRAFT for the judge release (not yet run by Kiro). Rebuilds the single-file UI and replays the built-in Wheatstone bridge demo in a real browser: offline desktop, an emulated Pixel 7, and the real server with native ngspice (33 checks with ngspice; the server part is skipped without it). Needs Bun and Playwright's Chromium (npx playwright install chromium).",
+      "trigger": "PostFileSave",
+      "matcher": "^(prototype/src|recognition/(src|server))/.*\\.(tsx|ts|css)$",
+      "action": { "type": "command", "command": "npm run build:ui && npm run test:demo" },
+      "timeout": 600,
+      "enabled": true
+    }
+  ]
+}

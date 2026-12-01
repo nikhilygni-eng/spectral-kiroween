@@ -1,0 +1,50 @@
+== 9b2a250
+9b2a250 2026-11-16T16:22:29+05:30 nikhilygni-eng | Capture Kiro-authored benchmark harness design and corrected tasks
+
+ .kiro/specs/benchmark-harness/design.md | 965 ++++++++++++++++++++++++++++++++
+ .kiro/specs/benchmark-harness/tasks.md  | 133 +++++
+ 2 files changed, 1098 insertions(+)
+== 909ee19
+909ee19 2026-11-16T16:36:32+05:30 nikhilygni-eng | Implement Kiro Task 0 benchmark skeleton and import isolation tests
+
+ .gitignore                              |   1 +
+ tools/benchmark/__init__.py             |  17 ++
+ tools/benchmark/circuit/__init__.py     |   1 +
+ tools/benchmark/circuit/matcher.py      |  22 +++
+ tools/benchmark/circuit/model.py        |  10 ++
+ tools/benchmark/circuit/netlist.py      |  16 ++
+ tools/benchmark/circuit/ngspice.py      |  10 ++
+ tools/benchmark/circuit/parser.py       |  22 +++
+ tools/benchmark/cli.py                  |  11 ++
+ tools/benchmark/config/__init__.py      |   1 +
+ tools/benchmark/config/loader.py        |   6 +
+ tools/benchmark/config/models.py        |   5 +
+ tools/benchmark/grader/__init__.py      |   8 +
+ tools/benchmark/grader/answers.py       |  15 ++
+ tools/benchmark/grader/location.py      |  10 ++
+ tools/benchmark/grader/rules.py         |  15 ++
+ tools/benchmark/labels/__init__.py      |   6 +
+ tools/benchmark/labels/annotations.py   |  11 ++
+ tools/benchmark/labels/truth.py         |  10 ++
+ tools/benchmark/models/__init__.py      |   9 ++
+ tools/benchmark/models/base.py          |   7 +
+ tools/benchmark/models/claude.py        |  14 ++
+ tools/benchmark/models/fake.py          |   9 ++
+ tools/benchmark/models/gemini.py        |  14 ++
+ tools/benchmark/pytest.ini              |  12 ++
+ tools/benchmark/report/__init__.py      |   1 +
+ tools/benchmark/report/writer.py        |  11 ++
+ tools/benchmark/scorer/__init__.py      |   1 +
+ tools/benchmark/scorer/ledger.py        |  11 ++
+ tools/benchmark/scorer/metrics.py       |  11 ++
+ tools/benchmark/selfcheck.py            |  13 ++
+ tools/benchmark/tests/__init__.py       |   1 +
+ tools/benchmark/tests/test_isolation.py | 267 ++++++++++++++++++++++++++++++++
+ 33 files changed, 578 insertions(+)
+== 11f9f8c
+11f9f8c 2026-11-16T16:37:01+05:30 nikhilygni-eng | Record Kiro Task 0 completion and evidence
+
+ .kiro/specs/benchmark-harness/tasks.md | 12 ++++++------
+ KIRO_LOG.md                            |  7 +++++++
+ tools/benchmark/configs/.gitkeep       |  0
+ 3 files changed, 13 insertions(+), 6 deletions(-)

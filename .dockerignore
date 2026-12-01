@@ -1,0 +1,14 @@
+**/node_modules
+.git
+.env
+.env.*
+!.env.example
+.tools
+**/dist
+**/shots*
+test-results*
+bench/photos
+bench/results
+bench/incoming
+bench/frozen
+bench/frozen-photos/

@@ -1,0 +1,80 @@
+{
+  "source": "Kiro IDE local session records (~/.kiro/sessions), summarised 2026-11-29 by Claude Code; message text, prompts and identity deliberately excluded",
+  "kiro_ide_version": "1.4.178",
+  "session_id": "sess_25ace0d7-3778-4c59-8162-1e3ccc082f5b",
+  "title": "Apply 6 spec defect fixes",
+  "description": "Writing corrected design.md and tasks.md for benchmark-harness spec, applying exactly the 6 described defect fixes.",
+  "agentMode": "spec",
+  "specWorkflow": "quick",
+  "modelId": "auto",
+  "autopilot": false,
+  "createdAt": "2026-11-16T09:27:37.264Z",
+  "first_message": "2026-11-16T10:11:03.330Z",
+  "last_activity_on_2026_11_16": "2026-11-16T11:08:46.851Z",
+  "lastModifiedAt_note": "later timestamps are from reopening the session in Kiro, not new work",
+  "messages": 354,
+  "event_types": {
+    "assistant": 88,
+    "tool_call": 66,
+    "tool_result": 66,
+    "session_metadata": 52,
+    "pending_interaction": 27,
+    "interaction_resolved": 26,
+    "user": 5,
+    "turn_start": 5,
+    "turn_end": 5,
+    "usage_summary": 4,
+    "session_event": 4,
+    "sub_agent_start": 2,
+    "sub_agent_complete": 2,
+    "agent_note": 1,
+    "turn_approval": 1,
+    "session_start": 1
+  },
+  "tool_calls_by_tool": {
+    "execute_bash": 22,
+    "read_file": 21,
+    "grep_search": 15,
+    "list_directory": 4,
+    "validate_spec_format": 4
+  },
+  "files_referenced": {
+    ".kiro/specs/benchmark-harness/design.md": 12,
+    ".kiro/specs/benchmark-harness/tasks.md": 9,
+    "benchmark/tools/validate_ngspice.py": 2,
+    ".kiro/specs/benchmark-harness": 2,
+    ".kiro/specs/benchmark-harness/requirements.md": 1,
+    ".kiro/steering": 1,
+    ".kiro/steering/benchmark-rules.md": 1,
+    ".kiro/steering/tech.md": 1,
+    ".kiro/steering/product.md": 1,
+    "benchmark/manifest.json": 1,
+    "benchmark/ground_truth/answer_key.json": 1,
+    "benchmark/kiro/recognition_prompt_v2.md": 1,
+    "benchmark/kiro/grading_edge_cases.md": 1,
+    "benchmark/kiro/recognition_schema.json": 1,
+    "benchmark/kiro/PROMPT.md": 1,
+    ".kiro/specs/benchmark-harness/.config.kiro": 1,
+    "~/Projects/benchmark-harness/design.md": 1,
+    "~/Projects/spectral": 1
+  },
+  "permission_decisions": {},
+  "sub_executions": [
+    {
+      "file": "f04e92da-9e4f-40f9-8b36-8ad7e8484bc3.jsonl",
+      "bytes": 2155
+    },
+    {
+      "file": "3823a287-0817-4dfe-ab2d-18d20f639b87.jsonl",
+      "bytes": 133755
+    }
+  ],
+  "spec_bound": {
+    "benchmark-harness": "sess_25ace0d7-3778-4c59-8162-1e3ccc082f5b"
+  },
+  "spec_files_sha256_now": {
+    "requirements.md": "67944b16a484587c7f0f12330a0b7717462115a6ee65b542b278d47281ac1e90",
+    "design.md": "ec9465949356cb0f94811b4d9d718f2a315e1caea22411884734cc97d51a7688",
+    "tasks.md": "0b12e1d70476cd46e55ecda4ae65eed0e8353dad2237a898df9b1ed1d68aff35"
+  }
+}

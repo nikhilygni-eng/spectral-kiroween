@@ -1,0 +1,9 @@
+adb92e8 2026-11-16T14:57:26+05:30 nikhilygni-eng | Initial private repo: frozen benchmark v1.1.1 (42/42 ngspice PASS), evidence, .kiro scaffold
+723f533 2026-11-16T15:27:17+05:30 nikhilygni-eng | benchmark-harness requirements v1.2 + steering corrections from 2026-11-16 review
+6d633c8 2026-11-16T15:27:32+05:30 nikhilygni-eng | Save Kiro spec prompt for benchmark-harness v1.2
+9b2a250 2026-11-16T16:22:29+05:30 nikhilygni-eng | Capture Kiro-authored benchmark harness design and corrected tasks
+909ee19 2026-11-16T16:36:32+05:30 nikhilygni-eng | Implement Kiro Task 0 benchmark skeleton and import isolation tests
+11f9f8c 2026-11-16T16:37:01+05:30 nikhilygni-eng | Record Kiro Task 0 completion and evidence
+d063281 2026-11-16T16:54:04+05:30 nikhilygni-eng | Complete Claude-led benchmark selfcheck wrapper and verified 42/42 tests
+1cfe1cf 2026-11-16T17:05:59+05:30 nikhilygni-eng | Complete Claude-led circuit prefix parser with 399 property and edge tests
+b5a8b20 2026-11-16T17:45:07+05:30 nikhilygni-eng | Complete Claude-led circuit model and recognition schema validation

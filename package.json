@@ -1,0 +1,33 @@
+{
+  "name": "spectral-judge-release",
+  "version": "0.7.0-judge",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Spectral (Kiroween 2026) judge release: the app, its native-ngspice server and the built-in bridge demo. MIT licensed (see LICENSE); fonts and dependencies keep their own licenses (THIRD_PARTY_NOTICES.md).",
+  "scripts": {
+    "build:ui": "cd prototype && SPECTRAL_STANDALONE_URL= bun build.mjs",
+    "server": "node serve.mjs",
+    "test:core": "cd core && tsx --test test/*.test.ts",
+    "test:sim": "cd sim && tsx --test --test-concurrency=1 test/*.test.ts",
+    "test:demo": "cd prototype && tsx e2e-demo.mts",
+    "test:judge": "cd prototype && tsx e2e-judge.mts",
+    "test:hosted": "cd prototype && tsx e2e-hosted.mts",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:frozen-kit": "node scripts/frozen-kit-check.mjs",
+    "check:kiro": "node scripts/check-kiro-config.mjs"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.48.0"
+  }
+}

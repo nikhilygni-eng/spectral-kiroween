@@ -1,0 +1,28 @@
+# Render Blueprint: the PUBLIC JUDGE DEMO of Spectral (authored by Claude, 2026-11-27). NOT deployed.
+# The owner creates it after approving hosting: Render dashboard → New → Blueprint → pick the repo and branch,
+# and set the Blueprint path to deploy/render-judge.yaml. Free plan only; nothing here buys anything.
+#
+# What judges get: the Debian 13 release image (ngspice 44.2; frozen kit validator 42/42 in CI), the
+# Wheatstone sample and the ngspice cross-check ("✓ Engines agree"). No sign-in, and no credentials anywhere.
+# Recognition stays OFF: no vision key is set, so no API spend is possible.
+# Free-plan behaviour: the service spins down after 15 minutes idle and takes about a minute to wake (tell judges);
+# 750 free instance hours per workspace per month covers one always-on service.
+# Rate limit: behind Render's proxy all visitors share one simulate bucket (30 burst, 1 per second). Leave
+# SPECTRAL_TRUST_PROXY at 0 so the limit cannot be dodged with forged X-Forwarded-For headers.
+# For a passcode-protected deployment with live recognition, use deploy/render.yaml instead.
+services:
+  - type: web
+    name: spectral-judge
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    plan: free            # never change without the owner's approval
+    numInstances: 1
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"   # deploy deliberately, from a verified commit
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: SPECTRAL_TRUST_PROXY, value: "0" }
+      # deliberately absent: SPECTRAL_VISION_API_KEY / ANTHROPIC_API_KEY (recognition off) and
+      # SPECTRAL_ACCESS_PASSCODE (judges need no credentials for the sample and the ngspice cross-check)

@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Core + native SPICE tests on save",
+      "description": "CLAUDE-AUTHORED DRAFT for the judge release (not yet run by Kiro). Runs the shipped core and native-ngspice test suites. Set REQUIRE_NGSPICE=1 to fail rather than skip when ngspice is missing.",
+      "trigger": "PostFileSave",
+      "matcher": "^(core|sim)/(src|test)/.*\\.ts$",
+      "action": { "type": "command", "command": "npm run test:core && npm run test:sim" },
+      "timeout": 300,
+      "enabled": true
+    }
+  ]
+}

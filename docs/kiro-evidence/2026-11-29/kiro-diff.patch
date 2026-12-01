@@ -1,0 +1,201 @@
+diff --git a/.kiro/specs/answer-grading-safety/tasks.md b/.kiro/specs/answer-grading-safety/tasks.md
+index 5120ffd..43b6981 100644
+--- a/.kiro/specs/answer-grading-safety/tasks.md
++++ b/.kiro/specs/answer-grading-safety/tasks.md
+@@ -5,3 +5,4 @@
+ - [x] 2. RECOGNITION_UNCERTAIN gate (Claude, V4)
+ - [x] 3. Engine-agreement gate: ENGINE_DISAGREEMENT / STALE / MISSING, simulationKey, 300-circuit property (Claude, V6)
+ - [x] 4. UI: Check cross-checks first; verdicts and checks bound to the key; disagreement banner (Claude, V6; e2e-v6 31/31)
++- [x] 5. Regression: Wheatstone bridge grade invalidation on resistor edit — 7 unit tests added to engine-check.test.ts covering simulationKey sensitivity for all 6 bridge components, stale-key guard after R2 edit, stale AGREE/DISAGREE check propagation, unconfirmed R4 withhold/confirm flow, balanced-bridge key change (Kiro, 2026-11-29; 117/117 core tests pass)
+diff --git a/.kiro/specs/correction-workflow/tasks.md b/.kiro/specs/correction-workflow/tasks.md
+index 827f0de..704a348 100644
+--- a/.kiro/specs/correction-workflow/tasks.md
++++ b/.kiro/specs/correction-workflow/tasks.md
+@@ -3,4 +3,5 @@
+ 
+ - [x] 1. Impact-ordered queue, answer previews, completion state (Claude, V2)
+ - [x] 2. Parts editor, junction questions, warnings acknowledgement (Claude, V3)
++- [x] 3-regression. Grade invalidation on resistor edit verified: setVerdict(null) on every edit path in App.tsx + graded.key===simKey guard both tested. Demo e2e (33/33) and v6 e2e (31/31) pass on Wheatstone bridge with ngspice 45.2 (Kiro, 2026-11-29)
+ - [ ] 3. Port into the laptop app (Task 3 schema adapter)
+diff --git a/core/test/engine-check.test.ts b/core/test/engine-check.test.ts
+index 8e166bd..9d8a410 100644
+--- a/core/test/engine-check.test.ts
++++ b/core/test/engine-check.test.ts
+@@ -103,3 +103,177 @@ test("property: no verdict is ever produced from a disagreeing or failed current
+     }
+   }
+ });
++
++// ---- Wheatstone bridge regression tests (Kiro, 2026-11-29) ----
++// The concrete scenario from the correction-workflow spec "Try this":
++//   R1=1kΩ, R2=2kΩ, R3=5kΩ, R4=1kΩ (or 10kΩ), R5=470Ω, V1=10V DC
++//   Question: DC voltage at node a.
++//
++// These tests verify requirement 9 of answer-grading-safety:
++//   "WHEN the circuit changes THE SYSTEM SHALL hide any verdict computed for the old inputs
++//    and drop any cross-check result that arrives for them."
++//
++// The "hiding" is implemented by two independent mechanisms:
++//   A. Synchronous clear: setVerdict(null) on every edit path in App.tsx
++//   B. Key-based guard:   graded.key === simKey (verdict) and verify.key !== simKey → idle
++//
++// These unit tests cover mechanism B (the pure-logic layer) for the bridge topology.
++
++const bridge = (r2 = 2e3, r4 = 1e3) =>
++  circuit("bridge",
++    V("V1", "t", "0", 10),
++    R("R1", "t", "a", 1e3),
++    R("R2", "a", "0", r2),
++    R("R3", "t", "b", 5e3),
++    R("R4", "b", "0", r4),
++    R("R5", "a", "b", 470),
++  );
++
++// Independent nodal analysis reference (matches prototype/demo-bridge.mts).
++function bridgeNodeA(r2: number, r4: number): number {
++  const r1 = 1e3, r3 = 5e3, r5 = 470, v = 10;
++  const g = (r: number) => 1 / r;
++  const a11 = g(r1) + g(r2) + g(r5), a12 = -g(r5), a22 = g(r3) + g(r4) + g(r5);
++  const rhs1 = v * g(r1), rhs2 = v * g(r3), det = a11 * a22 - a12 * a12;
++  return (rhs1 * a22 - a12 * rhs2) / det;
++}
++
++const bridgeBase = (over: Partial<GradeInput> = {}): GradeInput => ({
++  circuit: bridge(),
++  analysis: OP,
++  measure: { kind: "op-voltage", node: "a" },
++  unit: "V",
++  answer: bridgeNodeA(2e3, 1e3).toFixed(4),
++  ...over,
++});
++
++test("bridge: simulationKey changes when any single resistor value is edited", () => {
++  const k0 = simulationKey(bridge(), OP);
++  // Each of the five resistors and the source
++  const edits: Array<[string, Circuit]> = [
++    ["R1", circuit("bridge", V("V1","t","0",10), R("R1","t","a",2e3), R("R2","a","0",2e3), R("R3","t","b",5e3), R("R4","b","0",1e3), R("R5","a","b",470))],
++    ["R2→1k", bridge(1e3)],
++    ["R3", circuit("bridge", V("V1","t","0",10), R("R1","t","a",1e3), R("R2","a","0",2e3), R("R3","t","b",10e3), R("R4","b","0",1e3), R("R5","a","b",470))],
++    ["R4→10k", bridge(2e3, 10e3)],
++    ["R5", circuit("bridge", V("V1","t","0",10), R("R1","t","a",1e3), R("R2","a","0",2e3), R("R3","t","b",5e3), R("R4","b","0",1e3), R("R5","a","b",1e3))],
++    ["V1 source", circuit("bridge", V("V1","t","0",5), R("R1","t","a",1e3), R("R2","a","0",2e3), R("R3","t","b",5e3), R("R4","b","0",1e3), R("R5","a","b",470))],
++  ];
++  for (const [what, c] of edits) {
++    const k = simulationKey(c, OP);
++    assert.notEqual(k, k0, `simulationKey unchanged after editing ${what}`);
++  }
++});
++
++test("bridge: grade the original circuit, then verify it is stale after editing R2 (key-based guard)", () => {
++  // Step 1: grade the original Wheatstone bridge (R2=2kΩ)
++  const original = bridge();
++  const keyOrig = simulationKey(original, OP);
++  const refOrig = bridgeNodeA(2e3, 1e3); // ≈ 4.97 V
++  const gradedOrig = gradeAnswer(bridgeBase({ answer: refOrig.toFixed(3) }));
++  assert.equal(gradedOrig.kind, "correct", `expected correct for exact answer ${refOrig.toFixed(3)}`);
++
++  // Step 2: user edits R2 from 2kΩ to 1kΩ
++  const edited = bridge(1e3);
++  const keyEdited = simulationKey(edited, OP);
++  assert.notEqual(keyOrig, keyEdited, "simulationKey must change after editing R2");
++
++  // Step 3: the UI stores { key: keyOrig, v: gradedOrig }. The guard
++  //   `graded.key === simKey`  evaluates to  keyOrig === keyEdited  → false → null.
++  // We simulate this check: if graded for the old key, the grade is hidden for the new circuit.
++  assert.notEqual(keyOrig, keyEdited); // this is the condition the UI evaluates
++
++  // Step 4: grade the edited circuit with the NEW correct answer
++  const refEdited = bridgeNodeA(1e3, 1e3); // ≈ 5.19 V
++  const gradedEdited = gradeAnswer({ ...bridgeBase(), circuit: edited, answer: refEdited.toFixed(3) });
++  assert.equal(gradedEdited.kind, "correct", `expected correct for new answer ${refEdited.toFixed(3)} after editing R2`);
++
++  // Step 5: the old correct answer (≈ 4.97 V) is now wrong for the new circuit
++  const gradedOldAns = gradeAnswer({ ...bridgeBase(), circuit: edited, answer: refOrig.toFixed(3) });
++  assert.equal(gradedOldAns.kind, "incorrect", `old answer ${refOrig.toFixed(3)} should be incorrect for edited circuit`);
++});
++
++test("bridge: an agreeing check for the original circuit is stale after editing R2→1k", () => {
++  // Check made for the original circuit (R2=2kΩ)
++  const original = bridge();
++  const staleAgree = check(original, OP, "agree");
++
++  // After editing R2 to 1kΩ, the check key doesn't match the new circuit
++  const edited = bridge(1e3);
++  const refEdited = bridgeNodeA(1e3, 1e3);
++
++  // Without requireEngineAgreement: stale agree is silently ignored, preview grades
++  const v1 = gradeAnswer({ ...bridgeBase(), circuit: edited, answer: refEdited.toFixed(3), engineCheck: staleAgree });
++  assert.equal(v1.kind, "correct", "preview grading should work with stale (ignored) check");
++  assert.doesNotMatch("message" in v1 ? v1.message : "", /Cross-checked/, "stale check must not add 'Cross-checked' message");
++
++  // With requireEngineAgreement: stale agree must trigger ENGINE_CHECK_STALE
++  const v2 = gradeAnswer({ ...bridgeBase(), circuit: edited, answer: refEdited.toFixed(3), engineCheck: staleAgree, requireEngineAgreement: true });
++  assert.deepEqual(codes(v2), ["ENGINE_CHECK_STALE"], "stale check must withhold as ENGINE_CHECK_STALE when agreement required");
++});
++
++test("bridge: a disagreeing check for the original circuit does NOT block grading the edited circuit", () => {
++  // ngspice disagreed on the original circuit — user edited R2 and the disagreement is now stale
++  const original = bridge();
++  const staleDisagree = check(original, OP, "disagree");
++  const edited = bridge(1e3);
++  const refEdited = bridgeNodeA(1e3, 1e3);
++
++  // The stale DISAGREE must not carry over and block the new circuit
++  const v = gradeAnswer({ ...bridgeBase(), circuit: edited, answer: refEdited.toFixed(3), engineCheck: staleDisagree });
++  assert.equal(v.kind, "correct", "stale disagreement from old circuit must not block grading the new one");
++  assert.ok(!codes(v).includes("ENGINE_DISAGREEMENT"), "stale ENGINE_DISAGREEMENT must not appear");
++});
++
++test("bridge: unconfirmed R4 withholds; grading proceeds with correct key once confirmed", () => {
++  // R4 is unconfirmed (confidence 0.58 in the sample). The grade must be withheld.
++  const bridgeWithUnconfirmed: GradeInput = { ...bridgeBase(), unconfirmed: ["R4"] };
++  const withheld = gradeAnswer(bridgeWithUnconfirmed);
++  assert.deepEqual(codes(withheld), ["UNCONFIRMED_PARTS"], "unconfirmed R4 must withhold");
++
++  // After confirming R4=10kΩ (the other alternative), the circuit changes.
++  const confirmedWith10k = bridge(2e3, 10e3);
++  const keyNew = simulationKey(confirmedWith10k, OP);
++  const keyOld = simulationKey(bridge(), OP);
++  assert.notEqual(keyNew, keyOld, "confirming R4 at a different value changes the key");
++
++  // Grade the confirmed bridge with the right answer for R4=10kΩ
++  const refBalanced = bridgeNodeA(2e3, 10e3); // ≈ 6.67 V (nearly balanced)
++  const gradedNew = gradeAnswer({ circuit: confirmedWith10k, analysis: OP, measure: { kind: "op-voltage", node: "a" }, unit: "V", answer: refBalanced.toFixed(3) });
++  assert.equal(gradedNew.kind, "correct", `R4=10kΩ: correct answer ${refBalanced.toFixed(3)} must grade as correct`);
++
++  // The original answer (R4=1kΩ) must be wrong for the R4=10kΩ circuit
++  const refOld = bridgeNodeA(2e3, 1e3);
++  const gradedOldAns = gradeAnswer({ circuit: confirmedWith10k, analysis: OP, measure: { kind: "op-voltage", node: "a" }, unit: "V", answer: refOld.toFixed(3) });
++  assert.equal(gradedOldAns.kind, "incorrect", `R4=1kΩ answer ${refOld.toFixed(3)} must be incorrect for R4=10kΩ circuit`);
++});
++
++test("bridge: simulationKey is stable across component array mutations (no aliasing)", () => {
++  // Verify that creating a new array with the same values gives the same key
++  // (guards against accidental mutation of the array reference).
++  const c1 = bridge(2e3, 1e3);
++  const c2 = bridge(2e3, 1e3);
++  assert.equal(simulationKey(c1, OP), simulationKey(c2, OP), "same bridge topology always produces the same key");
++
++  // And that mutating a component value after key computation is not retroactively visible
++  const k1 = simulationKey(c1, OP);
++  // JSON.stringify inside simulationKey captures the state at call time; this confirms the key is a snapshot
++  (c1.components[2] as { value: number }).value = 999; // mutate R2 in c1 after key was computed
++  const k2 = simulationKey(c1, OP); // recompute: now 999Ω
++  const k3 = simulationKey(c2, OP); // c2 still has 2kΩ
++  assert.notEqual(k2, k3, "mutated value must produce a different key on recomputation");
++  assert.equal(k1, k3, "pre-mutation key equals same-value key from unmodified copy");
++});
++
++test("bridge: editing to the balanced configuration changes the key and the physics", () => {
++  // R1=1kΩ, R2=2kΩ, R3=5kΩ, R4=10kΩ → balanced: V(a)=V(b)≈6.67V, I(R5)≈0
++  const balanced = bridge(2e3, 10e3);
++  const keyBalanced = simulationKey(balanced, OP);
++  const keyOrig = simulationKey(bridge(), OP);
++  assert.notEqual(keyBalanced, keyOrig, "balance edit must change the key");
++
++  // At balance: v(a) ≈ 6.67 V
++  const refBalanced = bridgeNodeA(2e3, 10e3);
++  assert.ok(Math.abs(refBalanced - 10 * 2e3 / (1e3 + 2e3)) < 0.01, `v(a) at balance ≈ ${refBalanced.toFixed(4)} V`);
++  const gradedBalanced = gradeAnswer({ circuit: balanced, analysis: OP, measure: { kind: "op-voltage", node: "a" }, unit: "V", answer: refBalanced.toFixed(3) });
++  assert.equal(gradedBalanced.kind, "correct");
++});

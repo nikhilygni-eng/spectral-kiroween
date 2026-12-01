@@ -1,0 +1,10 @@
+203656b0fa31ff33  KIRO_LOG.md
+ee868732a41f8e36  package.json
+c7c31ff26cc0e77b  prototype/src/App.tsx
+66b189662f258dbe  prototype/src/styles.css
+7899a18eca36420b  prototype/src/progress.ts
+34d79da6ebe3ca92  prototype/src/progress.test.ts
+38155f1d0cffe4a1  prototype/e2e-stepper.mts
+8db5b0897b127d4b  .kiro/specs/progress-stepper/requirements.md
+91a577281b40f268  .kiro/specs/progress-stepper/design.md
+98815e30aab22818  .kiro/specs/progress-stepper/tasks.md

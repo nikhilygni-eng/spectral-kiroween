@@ -1,0 +1,62 @@
+{
+ "source": "Kiro IDE local session records (~/.kiro/sessions); metadata and counts only, no message text",
+ "kiro_ide_version": "1.4.178",
+ "session_id": "sess_62c06102-3260-46ae-ad4a-a56c1db79845",
+ "title": "Wheatstone bridge grade invalidation",
+ "agentMode": "vibe",
+ "modelId": "auto",
+ "autopilot": false,
+ "createdAt": "2026-11-29T02:51:24.591Z",
+ "first_event": "2026-11-29T02:56:37.924Z",
+ "last_event": "2026-12-01T08:43:24.536Z",
+ "status_at_capture": "idle",
+ "events": 207,
+ "event_types": {
+  "tool_call": 47,
+  "tool_result": 47,
+  "assistant": 45,
+  "session_metadata": 29,
+  "pending_interaction": 17,
+  "interaction_resolved": 16,
+  "agent_note": 1,
+  "user": 1,
+  "turn_start": 1,
+  "sub_agent_start": 1,
+  "sub_agent_complete": 1,
+  "turn_end": 1
+ },
+ "tool_calls_by_tool": {
+  "execute_bash": 14,
+  "read_file": 13,
+  "read_files": 8,
+  "list_directory": 4,
+  "grep_search": 4,
+  "update_session_information": 2,
+  "fs_append": 1,
+  "str_replace": 1
+ },
+ "files_referenced": {
+  "prototype/src/App.tsx": 7,
+  "core/test/engine-check.test.ts": 3,
+  ".kiro/specs/answer-grading-safety/tasks.md": 2,
+  "core/src/grade.ts": 1,
+  "prototype/src/PartsEditor.tsx": 1,
+  "prototype/e2e-v6.mts": 1,
+  "core/test/grade.test.ts": 1,
+  "prototype/src/samples.ts": 1,
+  "prototype/demo-bridge.mts": 1,
+  ".kiro": 1,
+  ".kiro/specs": 1,
+  ".kiro/hooks": 1,
+  ".kiro/steering": 1,
+  ".kiro/specs/answer-grading-safety/requirements.md": 1,
+  ".kiro/specs/correction-workflow/requirements.md": 1,
+  ".kiro/specs/correction-workflow/tasks.md": 1,
+  "core/test/helpers.ts": 1,
+  "prototype/e2e-demo.mts": 1
+ },
+ "owner_interactions": {
+  "asked": 17,
+  "answered": 16
+ }
+}

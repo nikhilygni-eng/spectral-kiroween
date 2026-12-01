@@ -1,0 +1,6 @@
+node_modules/
+prototype/dist/
+dist/
+.env
+.env.*
+kiro-session/

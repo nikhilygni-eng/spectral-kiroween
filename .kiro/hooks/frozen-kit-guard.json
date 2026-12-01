@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Frozen benchmark guard (OPTIONAL: needs the private kit)",
+      "description": "CLAUDE-AUTHORED DRAFT for the judge release (not yet run by Kiro). DISABLED by default: the frozen v1.1.1 benchmark kit is private and is NOT in this bundle. If you have been given the kit, place it at bench/incoming/Spectral_benchmark_kit_v1.1.1.zip (or set SPECTRAL_FROZEN_KIT to its path) and set enabled to true. The check is read-only: it compares the archive's SHA-256 with the pinned value. Without the kit it prints how to enable it and exits 0.",
+      "trigger": "PostFileSave",
+      "matcher": "^bench/incoming/",
+      "action": { "type": "command", "command": "npm run --silent check:frozen-kit" },
+      "timeout": 60,
+      "enabled": false
+    }
+  ]
+}
