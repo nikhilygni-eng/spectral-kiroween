@@ -2,7 +2,7 @@
 
 Spectral turns a hand-drawn circuit into one you can simulate and check, and refuses to grade when it isn't sure.
 
-**Try it:** <https://spectral-judge.onrender.com>. It is free with no sign-in. Under "Judging?", open the Wheatstone bridge sample. The free host sleeps when idle, so the first visit can take about a minute. **Demo video:** <https://www.youtube.com/watch?v=l5lT3MkGdDk>. This bundle holds the app, its server and the built-in Wheatstone bridge demo. The server runs **native ngspice** to cross-check the in-browser solver and needs **no vision API key**.
+**Try it:** <https://spectral-judge.onrender.com>. It is free with no sign-in. Under "Judging?", open the Wheatstone bridge sample. The free host sleeps when idle, so the first visit can take about a minute. **Demo video:** <https://youtu.be/d84BVUamKy4>. This bundle holds the app, its server and the built-in Wheatstone bridge demo. The server runs **native ngspice** to cross-check the in-browser solver and needs **no vision API key**.
 
 > **Not in this bundle:** the frozen benchmark kit and its answer key, benchmark tooling and reports, photos, labels and credentials.
 > **Kiro:** in spec mode (16 Nov) Kiro wrote the benchmark harness's design, task plan and Task 0 code (`.kiro/specs/benchmark-harness/`, `docs/kiro-evidence/2026-11-16/task0-snapshot/`). In agent sessions on this app it wrote the bridge regression tests in `core/test/engine-check.test.ts` (29 Nov) and the progress-stepper logic, tests and spec (`prototype/src/progress.ts`, `.kiro/specs/progress-stepper/`, 1 Dec). Session records: `docs/kiro-evidence/`. The other `.kiro/` steering files and specs are Claude-authored.
@@ -67,7 +67,7 @@ With `--run`, each command hook is executed as Kiro would execute it, the MCP se
 | `core/` | Circuit model, validator, SPICE netlist emitter, preview MNA solver, matcher, grader, and their tests |
 | `sim/` | Native ngspice runner and engine comparison, with tests |
 | `recognition/server`, `recognition/src` | The server: static app, `/api/simulate` (ngspice), and the vision adapter, which is off without a key |
-| `.kiro/` | Claude-authored steering, specs, hooks and MCP config. The hooks run commands that ship here: core and native-SPICE tests, the UI build plus the Wheatstone demo, and a secret scan. The frozen-kit guard and the `spectral-bench` MCP server need the private benchmark kit, so they're **optional and off by default**; see `.kiro/README.md`. No Kiro session has been recorded. |
+| `.kiro/` | Steering, specs, hooks and MCP config. Kiro wrote the `benchmark-harness` spec and its Task 0 code (spec mode, 16 Nov), the bridge regression tests (29 Nov) and the `progress-stepper` logic, tests and spec (1 Dec, with the repo's `secret-scan` and `evidence-log-on-stop` hooks running); records in `docs/kiro-evidence/`. The other steering files and specs are Claude-authored. The hooks run commands that ship here: core and native-SPICE tests, the UI build plus the Wheatstone demo, and a secret scan. The frozen-kit guard and the `spectral-bench` MCP server need the private benchmark kit, so they're **optional and off by default**; see `.kiro/README.md`. |
 | `scripts/` | `check-kiro-config.mjs` (`npm run check:kiro`), `check-secrets.mjs`, and `frozen-kit-check.mjs` (optional, needs the private kit) |
 | `tools/spectral-bench-mcp/server.mjs` | The MCP server referenced by `.kiro/settings/mcp.json` (no benchmark data) |
 | `RELEASE_MANIFEST.txt` | SHA-256 of every file and the source commit |

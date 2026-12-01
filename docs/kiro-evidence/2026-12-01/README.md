@@ -7,7 +7,7 @@
   show ✓/✗/! by verdict, show Upload and Recognize as skipped for built-in samples, move the logic into a pure
   tested function, add unit and browser tests. It asked for spec mode; the session ran in vibe mode.
 - **Kiro wrote:** `prototype/src/progress.ts` (pure `computeProgress`), `progress.test.ts` (32 unit tests),
-  `prototype/e2e-stepper.mts` (60 browser checks at 1366, 360, 390 and 412 px), changes to `App.tsx`, `styles.css`,
+  `prototype/e2e-stepper.mts` (in the development repository; not in the judge release) (60 browser checks at 1366, 360, 390 and 412 px), changes to `App.tsx`, `styles.css`,
   `package.json`, a `KIRO_LOG.md` entry, and `.kiro/specs/progress-stepper/{requirements,design,tasks}.md`.
 - **Order of work (file times):** code 14:27 IST, unit tests 14:28, spec documents 14:46–14:47 during a follow-up pass
   at the end of the session, browser test 14:48. The spec was written after the implementation.

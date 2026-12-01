@@ -10,7 +10,7 @@ from Kiro's own records.
 |---|---|---|
 | Wrote the `benchmark-harness` requirements v1.2 (10 reviewed decisions) | Owner, Claude and ChatGPT, before Kiro | harness commit `723f533`; [kiro-spec-prompt.md](kiro-spec-prompt.md) is the prompt given to Kiro |
 | **Generated `design.md` (965 lines) and the 13-group `tasks.md`; revised them for 6 reviewed architecture defects** | **Kiro** (spec session `sess_25ace0d7…`, "Apply 6 spec defect fixes") | harness commit `9b2a250`. Now at [/.kiro/specs/benchmark-harness/](../../../.kiro/specs/benchmark-harness/) |
-| **Implemented Task 0:** package skeleton, docstring-only stubs, pytest config, and AST import-isolation tests with synthetic negative controls (6 passing) | **Kiro** (Spec/Supervised chat) | harness commits `909ee19` and `11f9f8c`; [bench-harness-py/](../../../bench-harness-py/) |
+| **Implemented Task 0:** package skeleton, docstring-only stubs, pytest config, and AST import-isolation tests with synthetic negative controls (6 passing) | **Kiro** (Spec/Supervised chat) | harness commits `909ee19` and `11f9f8c`; bench-harness-py/ (development repository only: its tests contain frozen-benchmark material) |
 | Tasks 1–3: selfcheck wrapper, prefix/unit parser with 399 property tests, circuit model and schema converter | **Claude Code**, from the Kiro spec; Kiro paused to avoid concurrent edits | harness commits `d063281`, `1cfe1cf` and `b5a8b20`. The harness log says so explicitly |
 
 - **Session record:** [kiro-session-summary.json](kiro-session-summary.json). It holds 354 events: 88 assistant
@@ -18,7 +18,7 @@ from Kiro's own records.
   It also records 2 sub-agents and 26 permission prompts the owner answered. Activity ran from 10:11 to 11:08 UTC on
   16 November, bracketing commits `9b2a250` (16:22 IST) and `909ee19` (16:36 IST).
   The SHA-256 of each spec file is listed, so the copies here can be checked against Kiro's output.
-- **The owner's contemporaneous log, verbatim:** [KIRO_LOG_harness-repo.md](KIRO_LOG_harness-repo.md).
+- **The owner's contemporaneous log, verbatim:** `KIRO_LOG_harness-repo.md` (development repository only: it pins the private answer-key hash).
 - **The harness repo's full history:** [harness-repo-git-log.txt](harness-repo-git-log.txt) and
   [kiro-commits-stat.txt](kiro-commits-stat.txt), with author names only.
 - **Kiro install verification** (signed tarball, certificate chain): [install/](install/). The binary certificate
